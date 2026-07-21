@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HALT - Health & Life Tracker | Raghavendra Nayak</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#1A1A2E;--accent:#E94560;--blue:#0F3460;--green:#27AE60;
+  --orange:#F39C12;--purple:#8E44AD;--teal:#16A085;--red:#E74C3C;
+  --gold:#F1C40F;--white:#FFFFFF;--offwh:#F8F9FA;--gray:#6C757D;
+  --bg:#0D1117;--card:#161B22;--border:#30363D;--muted:#8B949E;--text:#E6EDF3;
+}
+body{font-family:'Segoe UI',sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden}
+
+/* HEADER */
+header{
+  background:linear-gradient(135deg,var(--navy) 0%,#16213E 50%,var(--blue) 100%);
+  padding:18px 28px;display:flex;align-items:center;justify-content:space-between;
+  border-bottom:3px solid var(--accent);position:sticky;top:0;z-index:200;
+  box-shadow:0 4px 20px rgba(0,0,0,0.5)
+}
+.logo{display:flex;align-items:center;gap:12px}
+.logo-icon{font-size:32px}
+.logo-text h1{font-size:20px;font-weight:800;color:#fff;letter-spacing:1px}
+.logo-text p{font-size:10px;color:#90A4AE;letter-spacing:2px;text-transform:uppercase}
+.header-right{text-align:right}
+.header-right .date{font-size:12px;color:#90A4AE}
+.header-right .author{font-size:10px;color:var(--accent);font-weight:600;margin-top:3px}
+
+/* NAV */
+nav{
+  background:#161B22;display:flex;gap:4px;padding:10px 28px;
+  border-bottom:1px solid var(--border);overflow-x:auto;position:sticky;top:73px;z-index:100
+}
+.tab-btn{
+  padding:7px 16px;border-radius:20px;font-size:12px;font-weight:600;
+  cursor:pointer;border:1px solid transparent;transition:all .25s;white-space:nowrap;
+  background:transparent;color:var(--muted)
+}
+.tab-btn:hover{background:#21262D;color:#fff}
+.tab-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.tab-btn.checklist-btn{background:rgba(241,196,15,0.15);color:var(--gold);border-color:rgba(241,196,15,0.3)}
+.tab-btn.checklist-btn.active{background:var(--gold);color:var(--navy)}
+
+/* CONTENT */
+.tab-content{display:none;padding:24px 28px;max-width:1400px;margin:0 auto}
+.tab-content.active{display:block}
+.section-title{font-size:19px;font-weight:700;color:#fff;margin-bottom:18px;display:flex;align-items:center;gap:10px}
+.section-title span{color:var(--accent)}
+
+/* KPI GRID */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:14px;margin-bottom:24px}
+.kpi-card{
+  background:var(--card);border-radius:14px;padding:18px 14px;text-align:center;
+  border:1px solid var(--border);transition:transform .3s,box-shadow .3s;position:relative;overflow:hidden
+}
+.kpi-card:hover{transform:translateY(-3px);box-shadow:0 8px 28px rgba(0,0,0,0.4)}
+.kpi-top{position:absolute;top:0;left:0;right:0;height:4px;border-radius:14px 14px 0 0}
+.kpi-icon{font-size:26px;margin-bottom:7px}
+.kpi-value{font-size:26px;font-weight:800;color:#fff;line-height:1}
+.kpi-label{font-size:10px;color:var(--muted);margin-top:5px;text-transform:uppercase;letter-spacing:1px}
+.kpi-sub{font-size:10px;color:var(--green);margin-top:4px;font-weight:600}
+
+/* TODAY BADGE on dashboard */
+.today-banner{
+  background:linear-gradient(135deg,rgba(241,196,15,0.15),rgba(233,69,96,0.1));
+  border:1px solid rgba(241,196,15,0.3);border-radius:14px;padding:16px 20px;
+  margin-bottom:22px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px
+}
+.today-banner h3{font-size:15px;font-weight:700;color:var(--gold)}
+.today-banner p{font-size:12px;color:var(--muted);margin-top:3px}
+.today-score-ring{
+  width:80px;height:80px;border-radius:50%;
+  background:conic-gradient(var(--gold) 0%,#21262D 0%);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;position:relative
+}
+.today-score-inner{
+  width:62px;height:62px;border-radius:50%;background:var(--card);
+  display:flex;flex-direction:column;align-items:center;justify-content:center
+}
+.today-score-inner .score-num{font-size:18px;font-weight:900;color:var(--gold)}
+.today-score-inner .score-lbl{font-size:8px;color:var(--muted);text-transform:uppercase}
+.today-checklist-preview{display:flex;flex-wrap:wrap;gap:6px;flex:1}
+.mini-chip{
+  font-size:10px;padding:3px 10px;border-radius:10px;font-weight:700;
+  background:rgba(255,255,255,0.06);color:var(--muted);border:1px solid var(--border)
+}
+.mini-chip.done{background:rgba(39,174,96,0.2);color:var(--green);border-color:rgba(39,174,96,0.3)}
+.mini-chip.miss{background:rgba(231,76,60,0.15);color:var(--red);border-color:rgba(231,76,60,0.2)}
+.go-checklist-btn{
+  padding:8px 16px;border-radius:20px;background:var(--gold);color:var(--navy);
+  font-weight:700;font-size:12px;cursor:pointer;border:none;white-space:nowrap
+}
+.go-checklist-btn:hover{background:#e6b800}
+
+/* CHARTS */
+.charts-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:18px;margin-bottom:24px}
+.chart-card{background:var(--card);border-radius:14px;padding:18px;border:1px solid var(--border)}
+.chart-title{font-size:13px;font-weight:700;color:#fff;margin-bottom:12px}
+.chart-wrap{position:relative;height:230px}
+
+/* GOALS */
+.goals-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px}
+.goal-card{
+  background:var(--card);border-radius:12px;padding:16px;
+  border:1px solid var(--border);border-left:4px solid var(--accent);transition:transform .2s
+}
+.goal-card:hover{transform:translateX(3px)}
+.goal-card.completed{border-left-color:var(--green)}
+.goal-card.in-progress{border-left-color:var(--orange)}
+.goal-card.not-started{border-left-color:var(--red)}
+.goal-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+.goal-title{font-size:12px;font-weight:700;color:#fff;flex:1}
+.goal-badge{font-size:9px;padding:3px 7px;border-radius:9px;font-weight:700;margin-left:7px;white-space:nowrap}
+.badge-green{background:rgba(39,174,96,.2);color:var(--green)}
+.badge-orange{background:rgba(243,156,18,.2);color:var(--orange)}
+.badge-red{background:rgba(231,76,60,.2);color:var(--red)}
+.goal-meta{font-size:10px;color:var(--muted);margin-bottom:7px}
+.progress-bar-wrap{background:#21262D;border-radius:8px;height:7px;overflow:hidden}
+.progress-bar-fill{height:100%;border-radius:8px;transition:width 1s ease}
+.progress-label{font-size:10px;color:#fff;margin-top:5px;font-weight:600}
+
+/* TABLE */
+.table-wrap{overflow-x:auto;border-radius:10px;border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;font-size:11px}
+th{background:var(--navy);color:#fff;padding:9px 10px;text-align:center;font-weight:700;white-space:nowrap;position:sticky;top:0}
+td{padding:8px 10px;text-align:center;border-bottom:1px solid #21262D}
+tr:nth-child(even) td{background:#161B22}
+tr:nth-child(odd) td{background:#0D1117}
+tr:hover td{background:#21262D}
+.chip{display:inline-block;padding:2px 7px;border-radius:9px;font-size:9px;font-weight:700}
+.chip-green{background:rgba(39,174,96,.2);color:var(--green)}
+.chip-red{background:rgba(231,76,60,.2);color:var(--red)}
+.chip-blue{background:rgba(33,147,235,.2);color:#2193EB}
+.chip-purple{background:rgba(142,68,173,.2);color:var(--purple)}
+
+/* STREAKS */
+.streaks-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.streak-card{background:var(--card);border-radius:12px;padding:16px;border:1px solid var(--border);text-align:center}
+.streak-icon{font-size:28px;margin-bottom:5px}
+.streak-num{font-size:32px;font-weight:900;color:var(--gold)}
+.streak-label{font-size:11px;color:var(--muted);margin-top:4px}
+.streak-best{font-size:10px;color:var(--green);margin-top:3px}
+
+/* ════ CHECKLIST STYLES ════ */
+.checklist-wrap{max-width:860px;margin:0 auto}
+.checklist-date-bar{
+  background:linear-gradient(135deg,var(--navy),var(--blue));
+  border-radius:14px;padding:18px 22px;margin-bottom:22px;
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;
+  border:1px solid var(--border)
+}
+.checklist-date-bar h2{font-size:17px;font-weight:800;color:#fff}
+.checklist-date-bar .sub{font-size:11px;color:#90A4AE;margin-top:3px}
+.date-nav{display:flex;align-items:center;gap:8px}
+.date-nav input[type=date]{
+  background:#21262D;border:1px solid var(--border);color:#fff;
+  padding:6px 10px;border-radius:8px;font-size:12px;cursor:pointer
+}
+.date-nav input[type=date]::-webkit-calendar-picker-indicator{filter:invert(1)}
+.day-score-display{
+  background:rgba(241,196,15,0.1);border:2px solid var(--gold);
+  border-radius:12px;padding:10px 18px;text-align:center
+}
+.day-score-display .ds-num{font-size:28px;font-weight:900;color:var(--gold)}
+.day-score-display .ds-lbl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+
+/* Category blocks */
+.cl-section{
+  background:var(--card);border-radius:14px;padding:20px;margin-bottom:16px;
+  border:1px solid var(--border)
+}
+.cl-section-header{
+  display:flex;align-items:center;gap:10px;margin-bottom:16px;
+  padding-bottom:12px;border-bottom:1px solid var(--border)
+}
+.cl-section-icon{font-size:22px}
+.cl-section-title{font-size:14px;font-weight:700;color:#fff;flex:1}
+.cl-section-pct{font-size:12px;font-weight:700;padding:3px 10px;border-radius:10px;background:#21262D;color:var(--gold)}
+
+.cl-items{display:flex;flex-direction:column;gap:10px}
+.cl-item{
+  display:flex;align-items:center;gap:12px;padding:12px 14px;
+  background:#0D1117;border-radius:10px;border:1px solid var(--border);
+  cursor:pointer;transition:all .2s;user-select:none
+}
+.cl-item:hover{border-color:rgba(241,196,15,0.3);background:#0f1218}
+.cl-item.checked{
+  background:rgba(39,174,96,0.08);border-color:rgba(39,174,96,0.3)
+}
+.cl-item.checked .cl-check{background:var(--green);border-color:var(--green)}
+.cl-item.checked .cl-check::after{content:'✓';color:#fff;font-size:13px;font-weight:900}
+.cl-check{
+  width:24px;height:24px;border-radius:6px;border:2px solid var(--border);flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;transition:all .2s
+}
+.cl-item-content{flex:1}
+.cl-item-label{font-size:13px;font-weight:600;color:#fff}
+.cl-item-desc{font-size:10px;color:var(--muted);margin-top:2px}
+.cl-item.checked .cl-item-label{color:var(--green)}
+.cl-item-pts{
+  font-size:10px;font-weight:700;padding:2px 8px;border-radius:8px;
+  background:rgba(241,196,15,0.1);color:var(--gold);white-space:nowrap
+}
+/* Number inputs inside checklist */
+.cl-num-row{display:flex;align-items:center;gap:8px;margin-top:8px}
+.cl-num-row label{font-size:10px;color:var(--muted);white-space:nowrap}
+.cl-num-row input[type=number],.cl-num-row input[type=text],.cl-num-row select{
+  background:#21262D;border:1px solid var(--border);color:#fff;
+  padding:4px 8px;border-radius:6px;font-size:11px;width:80px
+}
+.cl-num-row input[type=text]{width:140px}
+.cl-num-row select{width:110px}
+
+/* Mood/Energy slider */
+.cl-slider-row{display:flex;align-items:center;gap:10px;margin-top:8px}
+.cl-slider-row label{font-size:10px;color:var(--muted);white-space:nowrap}
+.cl-slider-row input[type=range]{flex:1;accent-color:var(--accent)}
+.cl-slider-val{font-size:12px;font-weight:700;color:#fff;width:28px;text-align:center}
+
+/* Submit / Save */
+.cl-actions{display:flex;gap:12px;margin-top:6px;flex-wrap:wrap}
+.btn-save{
+  flex:1;padding:13px;border-radius:12px;background:var(--green);color:#fff;
+  font-size:14px;font-weight:700;border:none;cursor:pointer;transition:all .2s;min-width:160px
+}
+.btn-save:hover{background:#219a52;transform:translateY(-1px)}
+.btn-clear{
+  padding:13px 20px;border-radius:12px;background:#21262D;color:var(--muted);
+  font-size:13px;font-weight:600;border:1px solid var(--border);cursor:pointer;transition:all .2s
+}
+.btn-clear:hover{color:#fff;border-color:#fff}
+
+/* Toast */
+#toast{
+  position:fixed;bottom:28px;right:28px;z-index:9999;
+  background:var(--green);color:#fff;padding:13px 22px;border-radius:12px;
+  font-weight:700;font-size:13px;opacity:0;transform:translateY(20px);
+  transition:all .3s;pointer-events:none;box-shadow:0 4px 20px rgba(0,0,0,0.4)
+}
+#toast.show{opacity:1;transform:translateY(0)}
+
+/* History mini-table inside checklist */
+.history-bar{
+  background:var(--card);border-radius:14px;padding:18px;margin-bottom:16px;
+  border:1px solid var(--border)
+}
+.history-bar h4{font-size:13px;font-weight:700;color:#fff;margin-bottom:12px}
+.history-days{display:flex;gap:6px;flex-wrap:wrap}
+.h-day{
+  width:46px;border-radius:8px;padding:6px 4px;text-align:center;
+  font-size:10px;cursor:pointer;border:1px solid var(--border);
+  background:#0D1117;transition:all .15s
+}
+.h-day:hover{border-color:var(--gold)}
+.h-day .h-date{color:var(--muted);font-size:9px}
+.h-day .h-score{font-size:13px;font-weight:900;margin:2px 0}
+.h-day.logged{background:rgba(39,174,96,0.08);border-color:rgba(39,174,96,0.25)}
+.h-day.today-day{border-color:var(--gold);background:rgba(241,196,15,0.08)}
+
+/* Footer */
+footer{text-align:center;padding:18px;color:var(--muted);font-size:10px;border-top:1px solid var(--border);margin-top:36px}
+footer span{color:var(--accent)}
+
+@media(max-width:600px){
+  header{flex-direction:column;gap:10px}
+  .tab-content{padding:14px}
+  .charts-grid{grid-template-columns:1fr}
+  .checklist-date-bar{flex-direction:column;align-items:flex-start}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">🌟</div>
+    <div class="logo-text">
+      <h1>HALT &mdash; Health &amp; Life Tracker</h1>
+      <p>Holistic Analytics &amp; Lifestyle Tracker</p>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="date" id="live-date"></div>
+    <div class="author">© 2025 Raghavendra Nayak · All Rights Reserved</div>
+  </div>
+</header>
+
+<nav>
+  <button class="tab-btn active"     onclick="showTab('dashboard',this)">🏠 Dashboard</button>
+  <button class="tab-btn checklist-btn" onclick="showTab('checklist',this)">✅ Today's Checklist</button>
+  <button class="tab-btn"            onclick="showTab('daily',this)">📅 Daily Log</button>
+  <button class="tab-btn"            onclick="showTab('goals',this)">🎯 Goals</button>
+  <button class="tab-btn"            onclick="showTab('analytics',this)">📊 Analytics</button>
+  <button class="tab-btn"            onclick="showTab('streaks',this)">🔥 Streaks</button>
+  <button class="tab-btn"            onclick="showTab('nutrition',this)">🍎 Nutrition</button>
+</nav>
+
+<!-- ══════════════════════════ DASHBOARD ══════════════════════════ -->
+<div class="tab-content active" id="tab-dashboard">
+  <div class="section-title">🏠 <span>Monthly Overview</span> &mdash; June 2025</div>
+
+  <!-- TODAY'S CHECKLIST SUMMARY BANNER -->
+  <div class="today-banner">
+    <div>
+      <h3>📋 Today's Progress — <span id="banner-date"></span></h3>
+      <p id="banner-sub">Fill in today's checklist to see your score here!</p>
+      <div class="today-checklist-preview" id="banner-chips" style="margin-top:10px"></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:16px;flex-shrink:0">
+      <div class="today-score-ring" id="score-ring">
+        <div class="today-score-inner">
+          <div class="score-num" id="banner-score">—</div>
+          <div class="score-lbl">/ 100</div>
+        </div>
+      </div>
+      <button class="go-checklist-btn" onclick="showTab('checklist',document.querySelectorAll('.tab-btn')[1])">
+        ✅ Fill Checklist
+      </button>
+    </div>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi-card"><div class="kpi-top" style="background:var(--blue)"></div><div class="kpi-icon">😴</div><div class="kpi-value" id="kpi-sleep">7.3h</div><div class="kpi-label">Avg Sleep</div><div class="kpi-sub">Target: 7-8h ✅</div></div>
+    <div class="kpi-card"><div class="kpi-top" style="background:var(--accent)"></div><div class="kpi-icon">📚</div><div class="kpi-value" id="kpi-study">92h</div><div class="kpi-label">Total Study Hrs</div><div class="kpi-sub" id="kpi-study-sub">3.1 hrs/day avg ✅</div></div>
+    <div class="kpi-card"><div class="kpi-top" style="background:var(--green)"></div><div class="kpi-icon">💪</div><div class="kpi-value" id="kpi-workout">25</div><div class="kpi-label">Workout Days</div><div class="kpi-sub" id="kpi-workout-sub">83% consistency 💪</div></div>
+    <div class="kpi-card"><div class="kpi-top" style="background:var(--purple)"></div><div class="kpi-icon">🧘</div><div class="kpi-value" id="kpi-med">22</div><div class="kpi-label">Meditation Days</div><div class="kpi-sub">73% consistency 🧘</div></div>
+    <div class="kpi-card"><div class="kpi-top" style="background:var(--teal)"></div><div class="kpi-icon">💧</div><div class="kpi-value" id="kpi-water">2.4L</div><div class="kpi-label">Avg Water/Day</div><div class="kpi-sub">Target: 2.5L 🔜</div></div>
+    <div class="kpi-card"><div class="kpi-top" style="background:var(--orange)"></div><div class="kpi-icon">😊</div><div class="kpi-value" id="kpi-mood">7.5</div><div class="kpi-label">Avg Mood</div><div class="kpi-sub">Out of 10 🌟</div></div>
+    <div class="kpi-card"><div class="kpi-top" style="background:var(--gold)"></div><div class="kpi-icon">🎯</div><div class="kpi-value">4/20</div><div class="kpi-label">Goals Done</div><div class="kpi-sub">16 in progress 🚀</div></div>
+    <div class="kpi-card"><div class="kpi-top" style="background:var(--red)"></div><div class="kpi-icon">🏆</div><div class="kpi-value" id="kpi-hs">72.4</div><div class="kpi-label">Avg Health Score</div><div class="kpi-sub">Out of 100 📈</div></div>
+  </div>
+
+  <div class="charts-grid">
+    <div class="chart-card"><div class="chart-title">📈 Daily Health Score Trend</div><div class="chart-wrap"><canvas id="healthScoreChart"></canvas></div></div>
+    <div class="chart-card"><div class="chart-title">😴 Sleep Hours vs Mood</div><div class="chart-wrap"><canvas id="sleepMoodChart"></canvas></div></div>
+    <div class="chart-card"><div class="chart-title">💪 Weekly Workout vs Study</div><div class="chart-wrap"><canvas id="weeklyChart"></canvas></div></div>
+    <div class="chart-card"><div class="chart-title">🍎 Healthy vs Junk Meals</div><div class="chart-wrap"><canvas id="nutritionChart"></canvas></div></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════ CHECKLIST ══════════════════════════ -->
+<div class="tab-content" id="tab-checklist">
+  <div class="checklist-wrap">
+    <div class="section-title">✅ <span>Daily Checklist</span></div>
+
+    <!-- Date bar -->
+    <div class="checklist-date-bar">
+      <div>
+        <h2 id="cl-date-title">Today</h2>
+        <div class="sub">Check off everything you completed today — your dashboard updates instantly!</div>
+      </div>
+      <div class="date-nav">
+        <input type="date" id="cl-date-picker" onchange="loadDay(this.value)">
+      </div>
+      <div class="day-score-display">
+        <div class="ds-num" id="cl-score-num">0</div>
+        <div class="ds-lbl">Health Score</div>
+      </div>
+    </div>
+
+    <!-- 7-day history strip -->
+    <div class="history-bar">
+      <h4>📅 Last 7 Days</h4>
+      <div class="history-days" id="history-strip"></div>
+    </div>
+
+    <!-- ── SLEEP ── -->
+    <div class="cl-section" id="sec-sleep">
+      <div class="cl-section-header">
+        <div class="cl-section-icon">😴</div>
+        <div class="cl-section-title">Sleep</div>
+        <div class="cl-section-pct" id="pct-sleep">0 / 20 pts</div>
+      </div>
+      <div class="cl-items">
+        <div class="cl-item" id="item-sleep" onclick="toggleItem('sleep')">
+          <div class="cl-check" id="chk-sleep"></div>
+          <div class="cl-item-content">
+            <div class="cl-item-label">Slept 7+ hours</div>
+            <div class="cl-item-desc">Getting enough rest is the foundation of everything</div>
+            <div class="cl-num-row">
+              <label>Exact hours:</label>
+              <input type="number" id="inp-sleep-hrs" min="0" max="12" step="0.5" value="0" onclick="e=>e.stopPropagation()" oninput="calcScore()">
+              <label style="margin-left:8px">Quality:</label>
+              <select id="inp-sleep-q" onclick="e=>e.stopPropagation()" onchange="calcScore()">
+                <option>—</option><option>Bad</option><option>Okay</option><option>Good</option><option>Great</option>
+              </select>
+            </div>
+          </div>
+          <div class="cl-item-pts">20 pts</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── STUDY ── -->
+    <div class="cl-section" id="sec-study">
+      <div class="cl-section-header">
+        <div class="cl-section-icon">📚</div>
+        <div class="cl-section-title">Study / Learning</div>
+        <div class="cl-section-pct" id="pct-study">0 / 20 pts</div>
+      </div>
+      <div class="cl-items">
+        <div class="cl-item" id="item-study" onclick="toggleItem('study')">
+          <div class="cl-check" id="chk-study"></div>
+          <div class="cl-item-content">
+            <div class="cl-item-label">Studied 2+ hours</div>
+            <div class="cl-item-desc">Learning something new every day</div>
+            <div class="cl-num-row">
+              <label>Hours studied:</label>
+              <input type="number" id="inp-study-hrs" min="0" max="16" step="0.5" value="0" onclick="e=>e.stopPropagation()" oninput="calcScore()">
+              <label style="margin-left:8px">Topics:</label>
+              <input type="text" id="inp-study-topics" placeholder="e.g. Math, Python" onclick="e=>e.stopPropagation()">
+            </div>
+          </div>
+          <div class="cl-item-pts">20 pts</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── WORKOUT ── -->
+    <div class="cl-section" id="sec-workout">
+      <div class="cl-section-header">
+        <div class="cl-section-icon">💪</div>
+        <div class="cl-section-title">Workout / Exercise</div>
+        <div class="cl-section-pct" id="pct-workout">0 / 15 pts</div>
+      </div>
+      <div class="cl-items">
+        <div class="cl-item" id="item-workout" onclick="toggleItem('workout')">
+          <div class="cl-check" id="chk-workout"></div>
+          <div class="cl-item-content">
+            <div class="cl-item-label">Did a workout today</div>
+            <div class="cl-item-desc">Any exercise counts — gym, run, yoga, walk!</div>
+            <div class="cl-num-row">
+              <label>Type:</label>
+              <select id="inp-wo-type" onclick="e=>e.stopPropagation()">
+                <option>—</option><option>Gym</option><option>Running</option><option>Yoga</option>
+                <option>Cycling</option><option>Swimming</option><option>Walk</option><option>Home Workout</option><option>Sport</option>
+              </select>
+              <label style="margin-left:8px">Duration (mins):</label>
+              <input type="number" id="inp-wo-mins" min="0" max="300" value="0" onclick="e=>e.stopPropagation()" oninput="calcScore()">
+            </div>
+          </div>
+          <div class="cl-item-pts">15 pts</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── MEDITATION ── -->
+    <div class="cl-section" id="sec-med">
+      <div class="cl-section-header">
+        <div class="cl-section-icon">🧘</div>
+        <div class="cl-section-title">Mindfulness / Meditation</div>
+        <div class="cl-section-pct" id="pct-med">0 / 10 pts</div>
+      </div>
+      <div class="cl-items">
+        <div class="cl-item" id="item-med" onclick="toggleItem('med')">
+          <div class="cl-check" id="chk-med"></div>
+          <div class="cl-item-content">
+            <div class="cl-item-label">Meditated today</div>
+            <div class="cl-item-desc">Even 5 mins of stillness counts — breathe!</div>
+            <div class="cl-num-row">
+              <label>Minutes:</label>
+              <input type="number" id="inp-med-mins" min="0" max="120" value="0" onclick="e=>e.stopPropagation()" oninput="calcScore()">
+            </div>
+          </div>
+          <div class="cl-item-pts">10 pts</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── NUTRITION ── -->
+    <div class="cl-section" id="sec-nut">
+      <div class="cl-section-header">
+        <div class="cl-section-icon">🍎</div>
+        <div class="cl-section-title">Nutrition</div>
+        <div class="cl-section-pct" id="pct-nut">0 / 10 pts</div>
+      </div>
+      <div class="cl-items">
+        <div class="cl-item" id="item-healthy" onclick="toggleItem('healthy')">
+          <div class="cl-check" id="chk-healthy"></div>
+          <div class="cl-item-content">
+            <div class="cl-item-label">Ate mostly healthy meals</div>
+            <div class="cl-item-desc">More greens, less grease!</div>
+            <div class="cl-num-row">
+              <label>Total meals:</label>
+              <input type="number" id="inp-meals" min="0" max="10" value="3" onclick="e=>e.stopPropagation()" oninput="calcScore()">
+              <label style="margin-left:8px">Healthy:</label>
+              <input type="number" id="inp-healthy-m" min="0" max="10" value="0" onclick="e=>e.stopPropagation()" oninput="calcScore()">
+              <label style="margin-left:8px">Junk:</label>
+              <input type="number" id="inp-junk" min="0" max="10" value="0" onclick="e=>e.stopPropagation()" oninput="calcScore()">
+            </div>
+          </div>
+          <div class="cl-item-pts">7 pts</div>
+        </div>
+        <div class="cl-item" id="item-nojunk" onclick="toggleItem('nojunk')">
+          <div class="cl-check" id="chk-nojunk"></div>
+          <div class="cl-item-content">
+            <div class="cl-item-label">Zero junk food today 🚫🍟</div>
+            <div class="cl-item-desc">No chips, soda, fried food or excessive sugar</div>
+          </div>
+          <div class="cl-item-pts">3 pts</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── HYDRATION ── -->
+    <div class="cl-section" id="sec-water">
+      <div class="cl-section-header">
+        <div class="cl-section-icon">💧</div>
+        <div class="cl-section-title">Hydration</div>
+        <div class="cl-section-pct" id="pct-water">0 / 10 pts</div>
+      </div>
+      <div class="cl-items">
+        <div class="cl-item" id="item-water" onclick="toggleItem('water')">
+          <div class="cl-check" id="chk-water"></div>
+          <div class="cl-item-content">
+            <div class="cl-item-label">Drank 2.5L of water</div>
+            <div class="cl-item-desc">Stay hydrated — your brain needs it!</div>
+            <div class="cl-num-row">
+              <label>Water (mL):</label>
+              <input type="number" id="inp-water-ml" min="0" max="6000" step="100" value="0" onclick="e=>e.stopPropagation()" oninput="calcScore()">
+              <div id="water-emoji" style="font-size:16px;margin-left:6px">💧</div>
+            </div>
+          </div>
+          <div class="cl-item-pts">10 pts</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── MOOD & ENERGY ── -->
+    <div class="cl-section" id="sec-mood">
+      <div class="cl-section-header">
+        <div class="cl-section-icon">😊</div>
+        <div class="cl-section-title">Mood &amp; Energy</div>
+        <div class="cl-section-pct" id="pct-mood">0 / 15 pts</div>
+      </div>
+      <div class="cl-items">
+        <div class="cl-item" style="cursor:default" onclick="">
+          <div class="cl-item-content" style="width:100%">
+            <div class="cl-item-label">How are you feeling today?</div>
+            <div class="cl-slider-row" style="margin-top:10px">
+              <label>Mood (1-10):</label>
+              <input type="range" id="inp-mood" min="1" max="10" value="5" oninput="document.getElementById('mood-val').textContent=this.value;calcScore()">
+              <div class="cl-slider-val" id="mood-val">5</div>
+            </div>
+            <div class="cl-slider-row" style="margin-top:8px">
+              <label>Energy (1-10):</label>
+              <input type="range" id="inp-energy" min="1" max="10" value="5" oninput="document.getElementById('energy-val').textContent=this.value;calcScore()">
+              <div class="cl-slider-val" id="energy-val">5</div>
+            </div>
+          </div>
+          <div class="cl-item-pts">15 pts</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── NOTES ── -->
+    <div class="cl-section">
+      <div class="cl-section-header">
+        <div class="cl-section-icon">📝</div>
+        <div class="cl-section-title">Notes &amp; Reflection</div>
+      </div>
+      <textarea id="inp-notes" placeholder="How was your day? What went well? What could be better? Any wins today? 🌟"
+        style="width:100%;background:#0D1117;border:1px solid var(--border);color:#fff;border-radius:8px;padding:12px;font-size:12px;resize:vertical;min-height:80px;font-family:inherit"></textarea>
+    </div>
+
+    <!-- Save buttons -->
+    <div class="cl-actions">
+      <button class="btn-save" onclick="saveDay()">💾 Save Today's Log</button>
+      <button class="btn-clear" onclick="clearDay()">🗑 Clear</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════ DAILY LOG ══════════════════════════ -->
+<div class="tab-content" id="tab-daily">
+  <div class="section-title">📅 <span>Daily Log</span></div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>#</th><th>Date</th><th>Sleep</th><th>Sleep Q</th><th>Study Hrs</th><th>Workout</th><th>Type</th><th>Meditated</th><th>Water (mL)</th><th>Mood</th><th>Energy</th><th>Health Score</th></tr>
+      </thead>
+      <tbody id="daily-tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ══════════════════════════ GOALS ══════════════════════════ -->
+<div class="tab-content" id="tab-goals">
+  <div class="section-title">🎯 <span>Goals</span> &mdash; All Timeframes</div>
+  <div id="goals-container"></div>
+</div>
+
+<!-- ══════════════════════════ ANALYTICS ══════════════════════════ -->
+<div class="tab-content" id="tab-analytics">
+  <div class="section-title">📊 <span>Deep Analytics</span></div>
+  <div class="charts-grid">
+    <div class="chart-card"><div class="chart-title">💧 Water Consumption Trend</div><div class="chart-wrap"><canvas id="waterChart"></canvas></div></div>
+    <div class="chart-card"><div class="chart-title">🧘 Meditation Minutes Trend</div><div class="chart-wrap"><canvas id="meditateChart"></canvas></div></div>
+    <div class="chart-card"><div class="chart-title">⚡ Energy Level Trend</div><div class="chart-wrap"><canvas id="energyChart"></canvas></div></div>
+    <div class="chart-card"><div class="chart-title">🎯 Goal Progress by Timeframe</div><div class="chart-wrap"><canvas id="goalProgressChart"></canvas></div></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════ STREAKS ══════════════════════════ -->
+<div class="tab-content" id="tab-streaks">
+  <div class="section-title">🔥 <span>Habit Streaks</span></div>
+  <div class="streaks-grid" id="streaks-grid"></div>
+</div>
+
+<!-- ══════════════════════════ NUTRITION ══════════════════════════ -->
+<div class="tab-content" id="tab-nutrition">
+  <div class="section-title">🍎 <span>Nutrition Tracker</span></div>
+  <div class="charts-grid" style="grid-template-columns:1fr">
+    <div class="chart-card"><div class="chart-title">🍏 Daily Healthy Meals vs Junk Eaten</div><div class="chart-wrap" style="height:260px"><canvas id="nutDetailChart"></canvas></div></div>
+  </div>
+  <div class="table-wrap" style="margin-top:18px">
+    <table><thead><tr><th>Date</th><th>Total Meals</th><th>Healthy</th><th>Junk</th><th>Water (mL)</th><th>Healthy %</th><th>Rating</th></tr></thead>
+    <tbody id="nut-tbody"></tbody></table>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast">✅ Day saved! Dashboard updated 🚀</div>
+
+<footer>© 2025 <span>Raghavendra Nayak</span> · All Rights Reserved · HALT &mdash; Health &amp; Life Tracker</footer>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+//  BASE HISTORICAL DATA (June 2025, 30 days)
+// ═══════════════════════════════════════════════════════════════
+const BASE = [
+  {d:"Jun 01",sl:7.5,sq:"Good",st:3.0,wo:1,wt:"Gym",wm:60,med:1,mm:15,meals:3,hm:2,jk:1,wtr:2500,mood:8,nrg:7},
+  {d:"Jun 02",sl:6.0,sq:"Okay",st:2.5,wo:1,wt:"Running",wm:30,med:1,mm:10,meals:3,hm:2,jk:1,wtr:2000,mood:7,nrg:6},
+  {d:"Jun 03",sl:8.0,sq:"Great",st:4.0,wo:0,wt:"Rest",wm:0,med:1,mm:20,meals:3,hm:3,jk:0,wtr:3000,mood:9,nrg:9},
+  {d:"Jun 04",sl:5.5,sq:"Bad",st:1.5,wo:0,wt:"Rest",wm:0,med:0,mm:0,meals:3,hm:1,jk:2,wtr:1500,mood:4,nrg:4},
+  {d:"Jun 05",sl:7.0,sq:"Good",st:3.0,wo:1,wt:"Yoga",wm:45,med:1,mm:15,meals:3,hm:2,jk:1,wtr:2200,mood:7,nrg:7},
+  {d:"Jun 06",sl:7.5,sq:"Good",st:3.5,wo:1,wt:"Gym",wm:60,med:1,mm:20,meals:3,hm:3,jk:0,wtr:2800,mood:8,nrg:8},
+  {d:"Jun 07",sl:9.0,sq:"Great",st:2.0,wo:1,wt:"Running",wm:45,med:1,mm:15,meals:3,hm:2,jk:1,wtr:2500,mood:8,nrg:8},
+  {d:"Jun 08",sl:6.5,sq:"Okay",st:3.0,wo:1,wt:"Gym",wm:50,med:0,mm:0,meals:3,hm:2,jk:1,wtr:2000,mood:6,nrg:6},
+  {d:"Jun 09",sl:7.0,sq:"Good",st:4.0,wo:0,wt:"Rest",wm:0,med:1,mm:10,meals:3,hm:2,jk:1,wtr:2200,mood:7,nrg:7},
+  {d:"Jun 10",sl:7.5,sq:"Good",st:3.5,wo:1,wt:"Yoga",wm:45,med:1,mm:20,meals:3,hm:3,jk:0,wtr:3000,mood:9,nrg:8},
+  {d:"Jun 11",sl:8.0,sq:"Great",st:2.5,wo:1,wt:"Running",wm:30,med:1,mm:15,meals:3,hm:2,jk:1,wtr:2500,mood:8,nrg:7},
+  {d:"Jun 12",sl:5.0,sq:"Bad",st:1.0,wo:0,wt:"Rest",wm:0,med:0,mm:0,meals:3,hm:1,jk:3,wtr:1000,mood:3,nrg:3},
+  {d:"Jun 13",sl:7.0,sq:"Good",st:3.0,wo:1,wt:"Gym",wm:60,med:1,mm:15,meals:3,hm:2,jk:1,wtr:2200,mood:7,nrg:7},
+  {d:"Jun 14",sl:7.5,sq:"Good",st:3.5,wo:1,wt:"Yoga",wm:40,med:1,mm:20,meals:3,hm:3,jk:0,wtr:2800,mood:8,nrg:8},
+  {d:"Jun 15",sl:8.0,sq:"Great",st:4.0,wo:1,wt:"Running",wm:45,med:1,mm:15,meals:3,hm:3,jk:0,wtr:3000,mood:9,nrg:9},
+  {d:"Jun 16",sl:6.0,sq:"Okay",st:2.0,wo:0,wt:"Rest",wm:0,med:0,mm:0,meals:3,hm:1,jk:2,wtr:1800,mood:5,nrg:5},
+  {d:"Jun 17",sl:7.0,sq:"Good",st:3.0,wo:1,wt:"Gym",wm:55,med:1,mm:10,meals:3,hm:2,jk:1,wtr:2200,mood:7,nrg:7},
+  {d:"Jun 18",sl:7.5,sq:"Good",st:3.5,wo:1,wt:"Running",wm:30,med:1,mm:20,meals:3,hm:2,jk:1,wtr:2500,mood:8,nrg:7},
+  {d:"Jun 19",sl:8.0,sq:"Great",st:4.0,wo:1,wt:"Yoga",wm:45,med:1,mm:15,meals:3,hm:3,jk:0,wtr:3000,mood:9,nrg:8},
+  {d:"Jun 20",sl:6.5,sq:"Okay",st:2.5,wo:1,wt:"Gym",wm:60,med:0,mm:0,meals:3,hm:2,jk:1,wtr:2000,mood:6,nrg:6},
+  {d:"Jun 21",sl:7.0,sq:"Good",st:3.0,wo:1,wt:"Running",wm:35,med:1,mm:15,meals:3,hm:2,jk:1,wtr:2200,mood:7,nrg:7},
+  {d:"Jun 22",sl:9.0,sq:"Great",st:1.5,wo:1,wt:"Yoga",wm:60,med:1,mm:20,meals:3,hm:3,jk:0,wtr:3000,mood:9,nrg:9},
+  {d:"Jun 23",sl:7.5,sq:"Good",st:3.5,wo:1,wt:"Gym",wm:55,med:1,mm:15,meals:3,hm:2,jk:1,wtr:2500,mood:8,nrg:8},
+  {d:"Jun 24",sl:7.0,sq:"Good",st:3.0,wo:0,wt:"Rest",wm:0,med:1,mm:10,meals:3,hm:2,jk:1,wtr:2000,mood:7,nrg:6},
+  {d:"Jun 25",sl:8.0,sq:"Great",st:4.5,wo:1,wt:"Running",wm:40,med:1,mm:20,meals:3,hm:3,jk:0,wtr:3000,mood:9,nrg:9},
+  {d:"Jun 26",sl:6.0,sq:"Okay",st:2.0,wo:1,wt:"Gym",wm:60,med:0,mm:0,meals:3,hm:1,jk:2,wtr:1800,mood:5,nrg:5},
+  {d:"Jun 27",sl:7.5,sq:"Good",st:3.0,wo:1,wt:"Yoga",wm:45,med:1,mm:15,meals:3,hm:2,jk:1,wtr:2500,mood:7,nrg:7},
+  {d:"Jun 28",sl:8.0,sq:"Great",st:3.5,wo:1,wt:"Running",wm:45,med:1,mm:20,meals:3,hm:3,jk:0,wtr:2800,mood:8,nrg:8},
+  {d:"Jun 29",sl:7.0,sq:"Good",st:4.0,wo:1,wt:"Gym",wm:60,med:1,mm:15,meals:3,hm:2,jk:1,wtr:2500,mood:8,nrg:7},
+  {d:"Jun 30",sl:8.5,sq:"Great",st:4.0,wo:1,wt:"Yoga",wm:45,med:1,mm:20,meals:3,hm:3,jk:0,wtr:3000,mood:9,nrg:9},
+];
+
+// ═══════════════════════════════════════════════════════════════
+//  IN-MEMORY LOG STORE  (persists this session)
+// ═══════════════════════════════════════════════════════════════
+let logStore = {};  // key: "YYYY-MM-DD" → entry object
+let checks   = { sleep:false, study:false, workout:false, med:false, healthy:false, nojunk:false, water:false };
+
+function hs(r){
+  return Math.round(
+    Math.min(r.sl/8,1)*20 + Math.min(r.st/4,1)*20 + r.wo*15 + r.med*10 +
+    Math.min(r.wtr/2500,1)*10 + (r.mood/10)*10 + (r.nrg/10)*5 +
+    Math.min(r.hm/3,1)*7 + Math.max(0,(3-r.jk)/3)*3
+  );
+}
+
+// Merge base + user logged entries for chart data
+function allData(){
+  const userDays = Object.entries(logStore).map(([dateKey,e])=>({
+    d: new Date(dateKey).toLocaleDateString('en-IN',{month:'short',day:'2-digit'}).replace(' ','') ,
+    sl:e.sl,sq:e.sq,st:e.st,wo:e.wo,wt:e.wt,wm:e.wm,
+    med:e.med,mm:e.mm,meals:e.meals,hm:e.hm,jk:e.jk,wtr:e.wtr,mood:e.mood,nrg:e.nrg,
+    _date:dateKey
+  }));
+  // Replace base entries with user entries if same label
+  const merged = [...BASE];
+  userDays.forEach(ud=>{
+    const idx = merged.findIndex(b=>b.d===ud.d);
+    if(idx>=0) merged[idx]={...ud}; else merged.push(ud);
+  });
+  return merged;
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  TAB SWITCHING
+// ═══════════════════════════════════════════════════════════════
+function showTab(name, btn){
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  if(btn) btn.classList.add('active');
+  if(name==='checklist') renderHistoryStrip();
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  LIVE DATE
+// ═══════════════════════════════════════════════════════════════
+const todayISO = new Date().toISOString().split('T')[0];
+document.getElementById('live-date').textContent =
+  new Date().toLocaleDateString('en-IN',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+document.getElementById('banner-date').textContent =
+  new Date().toLocaleDateString('en-IN',{weekday:'long',month:'long',day:'numeric'});
+document.getElementById('cl-date-picker').value = todayISO;
+document.getElementById('cl-date-title').textContent =
+  'Today — ' + new Date().toLocaleDateString('en-IN',{weekday:'long',month:'long',day:'numeric'});
+
+// ═══════════════════════════════════════════════════════════════
+//  CHECKLIST LOGIC
+// ═══════════════════════════════════════════════════════════════
+function toggleItem(key){
+  checks[key] = !checks[key];
+  const el = document.getElementById('item-'+key);
+  const chk = document.getElementById('chk-'+key);
+  if(checks[key]){ el.classList.add('checked'); }
+  else { el.classList.remove('checked'); }
+  calcScore();
+}
+
+function calcScore(){
+  const sl = parseFloat(document.getElementById('inp-sleep-hrs').value)||0;
+  const st = parseFloat(document.getElementById('inp-study-hrs').value)||0;
+  const wm = parseInt(document.getElementById('inp-wo-mins').value)||0;
+  const mm = parseInt(document.getElementById('inp-med-mins').value)||0;
+  const wtr= parseInt(document.getElementById('inp-water-ml').value)||0;
+  const mood= parseInt(document.getElementById('inp-mood').value)||5;
+  const nrg = parseInt(document.getElementById('inp-energy').value)||5;
+  const hm  = parseInt(document.getElementById('inp-healthy-m').value)||0;
+  const jk  = parseInt(document.getElementById('inp-junk').value)||0;
+
+  // Auto-tick items based on values
+  if(sl>=7 && !checks['sleep']){ toggleItem('sleep'); }
+  if(sl<7  &&  checks['sleep']){ toggleItem('sleep'); }
+  if(st>=2 && !checks['study']){ toggleItem('study'); }
+  if(st<2  &&  checks['study']){ toggleItem('study'); }
+  if(wm>=20&& !checks['workout']){ toggleItem('workout'); }
+  if(wm<20 &&  checks['workout']){ toggleItem('workout'); }
+  if(mm>=5 && !checks['med']){ toggleItem('med'); }
+  if(mm<5  &&  checks['med']){ toggleItem('med'); }
+  if(wtr>=2500&&!checks['water']){ toggleItem('water'); }
+  if(wtr<2500 && checks['water']){ toggleItem('water'); }
+
+  // Water emoji
+  const we = document.getElementById('water-emoji');
+  we.textContent = wtr>=2500?'💦':wtr>=1500?'💧':'🏜️';
+
+  const score = Math.round(
+    Math.min(sl/8,1)*20 + Math.min(st/4,1)*20 +
+    (checks.workout?15:0) + (checks.med?10:0) +
+    Math.min(wtr/2500,1)*10 + (mood/10)*10 + (nrg/10)*5 +
+    Math.min(hm/3,1)*7 + (checks.nojunk?3:Math.max(0,(3-jk)/3)*3)
+  );
+
+  document.getElementById('cl-score-num').textContent = score;
+
+  // Section points
+  const slPts = Math.round(Math.min(sl/8,1)*20);
+  const stPts = Math.round(Math.min(st/4,1)*20);
+  const woPts = checks.workout?15:0;
+  const mdPts = checks.med?10:0;
+  const nuPts = Math.round(Math.min(hm/3,1)*7 + (checks.nojunk?3:Math.max(0,(3-jk)/3)*3));
+  const wtPts = Math.round(Math.min(wtr/2500,1)*10);
+  const moodPts = Math.round((mood/10)*10 + (nrg/10)*5);
+
+  document.getElementById('pct-sleep').textContent   = slPts+' / 20 pts';
+  document.getElementById('pct-study').textContent   = stPts+' / 20 pts';
+  document.getElementById('pct-workout').textContent = woPts+' / 15 pts';
+  document.getElementById('pct-med').textContent     = mdPts+' / 10 pts';
+  document.getElementById('pct-nut').textContent     = nuPts+' / 10 pts';
+  document.getElementById('pct-water').textContent   = wtPts+' / 10 pts';
+  document.getElementById('pct-mood').textContent    = moodPts+' / 15 pts';
+
+  // Ring on dashboard
+  updateBanner(score);
+}
+
+function updateBanner(score){
+  document.getElementById('banner-score').textContent = score;
+  const pct = score/100;
+  const color = score>=80?'#27AE60':score>=60?'#F39C12':'#E74C3C';
+  document.getElementById('score-ring').style.background =
+    `conic-gradient(${color} ${pct*100}%, #21262D ${pct*100}%)`;
+  document.getElementById('banner-sub').textContent =
+    score>=80?'🌟 Amazing day! Keep it up Raghavendra!':
+    score>=60?'👍 Good progress! Push a little more!':
+    score>=40?'😐 Decent. Can do better tomorrow!':'💪 Start now — every action counts!';
+
+  // Mini chips
+  const chips = document.getElementById('banner-chips');
+  const items = [
+    {k:'sleep',l:'😴 Sleep'},{k:'study',l:'📚 Study'},{k:'workout',l:'💪 Workout'},
+    {k:'med',l:'🧘 Meditate'},{k:'water',l:'💧 Water'},{k:'healthy',l:'🍎 Healthy Food'},{k:'nojunk',l:'🚫 No Junk'}
+  ];
+  chips.innerHTML = items.map(it=>
+    `<div class="mini-chip ${checks[it.k]?'done':'miss'}">${it.l} ${checks[it.k]?'✅':'❌'}</div>`
+  ).join('');
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  SAVE / CLEAR / LOAD DAY
+// ═══════════════════════════════════════════════════════════════
+function saveDay(){
+  const dateKey = document.getElementById('cl-date-picker').value || todayISO;
+  logStore[dateKey] = {
+    sl:  parseFloat(document.getElementById('inp-sleep-hrs').value)||0,
+    sq:  document.getElementById('inp-sleep-q').value,
+    st:  parseFloat(document.getElementById('inp-study-hrs').value)||0,
+    topics: document.getElementById('inp-study-topics').value,
+    wo:  checks.workout?1:0,
+    wt:  document.getElementById('inp-wo-type').value,
+    wm:  parseInt(document.getElementById('inp-wo-mins').value)||0,
+    med: checks.med?1:0,
+    mm:  parseInt(document.getElementById('inp-med-mins').value)||0,
+    meals:parseInt(document.getElementById('inp-meals').value)||3,
+    hm:  parseInt(document.getElementById('inp-healthy-m').value)||0,
+    jk:  parseInt(document.getElementById('inp-junk').value)||0,
+    wtr: parseInt(document.getElementById('inp-water-ml').value)||0,
+    mood:parseInt(document.getElementById('inp-mood').value)||5,
+    nrg: parseInt(document.getElementById('inp-energy').value)||5,
+    notes:document.getElementById('inp-notes').value,
+    checks:{...checks}
+  };
+  showToast('✅ Day saved! Dashboard updated 🚀');
+  refreshAll();
+  renderHistoryStrip();
+}
+
+function clearDay(){
+  checks={sleep:false,study:false,workout:false,med:false,healthy:false,nojunk:false,water:false};
+  ['sleep','study','workout','med','healthy','nojunk','water'].forEach(k=>{
+    const el=document.getElementById('item-'+k);
+    if(el) el.classList.remove('checked');
+  });
+  document.getElementById('inp-sleep-hrs').value='0';
+  document.getElementById('inp-sleep-q').value='—';
+  document.getElementById('inp-study-hrs').value='0';
+  document.getElementById('inp-study-topics').value='';
+  document.getElementById('inp-wo-type').value='—';
+  document.getElementById('inp-wo-mins').value='0';
+  document.getElementById('inp-med-mins').value='0';
+  document.getElementById('inp-meals').value='3';
+  document.getElementById('inp-healthy-m').value='0';
+  document.getElementById('inp-junk').value='0';
+  document.getElementById('inp-water-ml').value='0';
+  document.getElementById('inp-mood').value='5';
+  document.getElementById('inp-energy').value='5';
+  document.getElementById('mood-val').textContent='5';
+  document.getElementById('energy-val').textContent='5';
+  document.getElementById('inp-notes').value='';
+  calcScore();
+}
+
+function loadDay(dateKey){
+  const e = logStore[dateKey];
+  if(!e){ clearDay(); return; }
+  checks={...e.checks};
+  document.getElementById('inp-sleep-hrs').value=e.sl;
+  document.getElementById('inp-sleep-q').value=e.sq||'—';
+  document.getElementById('inp-study-hrs').value=e.st;
+  document.getElementById('inp-study-topics').value=e.topics||'';
+  document.getElementById('inp-wo-type').value=e.wt||'—';
+  document.getElementById('inp-wo-mins').value=e.wm||0;
+  document.getElementById('inp-med-mins').value=e.mm||0;
+  document.getElementById('inp-meals').value=e.meals||3;
+  document.getElementById('inp-healthy-m').value=e.hm||0;
+  document.getElementById('inp-junk').value=e.jk||0;
+  document.getElementById('inp-water-ml').value=e.wtr||0;
+  document.getElementById('inp-mood').value=e.mood||5;
+  document.getElementById('inp-energy').value=e.nrg||5;
+  document.getElementById('mood-val').textContent=e.mood||5;
+  document.getElementById('energy-val').textContent=e.nrg||5;
+  document.getElementById('inp-notes').value=e.notes||'';
+  ['sleep','study','workout','med','healthy','nojunk','water'].forEach(k=>{
+    const el=document.getElementById('item-'+k);
+    if(el){ if(checks[k]) el.classList.add('checked'); else el.classList.remove('checked'); }
+  });
+  calcScore();
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  7-DAY HISTORY STRIP
+// ═══════════════════════════════════════════════════════════════
+function renderHistoryStrip(){
+  const strip = document.getElementById('history-strip');
+  strip.innerHTML='';
+  for(let i=6;i>=0;i--){
+    const d = new Date(); d.setDate(d.getDate()-i);
+    const key = d.toISOString().split('T')[0];
+    const label = d.toLocaleDateString('en-IN',{weekday:'short'});
+    const dayNum = d.getDate();
+    const logged = logStore[key];
+    const sc = logged ? hs(logged) : null;
+    const isToday = key===todayISO;
+    const scoreColor = sc ? (sc>=80?'#27AE60':sc>=60?'#F39C12':'#E74C3C') : 'var(--muted)';
+    strip.innerHTML += `
+      <div class="h-day ${logged?'logged':''} ${isToday?'today-day':''}" onclick="document.getElementById('cl-date-picker').value='${key}';loadDay('${key}')">
+        <div class="h-date">${label}</div>
+        <div class="h-score" style="color:${scoreColor}">${sc!==null?sc:'—'}</div>
+        <div class="h-date">${dayNum}</div>
+      </div>`;
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  TOAST
+// ═══════════════════════════════════════════════════════════════
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  CHART INSTANCES (so we can update them)
+// ═══════════════════════════════════════════════════════════════
+Chart.defaults.color='#8B949E';
+Chart.defaults.font.family='Segoe UI';
+const GC='rgba(255,255,255,0.05)';
+const defOpts=(yLabel='')=>({
+  responsive:true,maintainAspectRatio:false,
+  plugins:{legend:{labels:{color:'#E6EDF3',font:{size:11}}}},
+  scales:{
+    x:{grid:{color:GC},ticks:{color:'#8B949E',font:{size:9}}},
+    y:{grid:{color:GC},ticks:{color:'#8B949E'},title:{display:!!yLabel,text:yLabel,color:'#8B949E'}}
+  }
+});
+
+let charts={};
+
+function buildCharts(){
+  const data = allData();
+  const labels = data.map(r=>r.d);
+  const scores = data.map(r=>hs(r));
+
+  if(charts.hs) charts.hs.destroy();
+  charts.hs = new Chart(document.getElementById('healthScoreChart'),{
+    type:'line',
+    data:{labels,datasets:[{label:'Health Score',data:scores,borderColor:'#E94560',backgroundColor:'rgba(233,69,96,0.1)',fill:true,tension:0.4,pointRadius:2,borderWidth:2}]},
+    options:{...defOpts('Score /100'),plugins:{legend:{display:false}}}
+  });
+
+  if(charts.sm) charts.sm.destroy();
+  charts.sm = new Chart(document.getElementById('sleepMoodChart'),{
+    type:'bar',
+    data:{labels,datasets:[
+      {label:'Sleep (hrs)',data:data.map(r=>r.sl),backgroundColor:'rgba(33,150,243,0.7)',yAxisID:'y'},
+      {label:'Mood (/10)',data:data.map(r=>r.mood),type:'line',borderColor:'#E94560',backgroundColor:'transparent',tension:0.4,pointRadius:2,yAxisID:'y1'}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#E6EDF3',font:{size:11}}}},
+      scales:{x:{grid:{color:GC},ticks:{color:'#8B949E',font:{size:9}}},
+        y:{grid:{color:GC},ticks:{color:'#8B949E'},position:'left',title:{display:true,text:'Sleep hrs',color:'#8B949E'}},
+        y1:{grid:{display:false},ticks:{color:'#E94560'},position:'right',min:0,max:10}}}
+  });
+
+  if(charts.wk) charts.wk.destroy();
+  charts.wk = new Chart(document.getElementById('weeklyChart'),{
+    type:'bar',
+    data:{labels:['W1: Jun1-7','W2: Jun8-14','W3: Jun15-21','W4: Jun22-28'],
+      datasets:[
+        {label:'Study Hrs',data:[19.5,22,21.5,23],backgroundColor:'rgba(142,68,173,0.7)'},
+        {label:'Workout Days',data:[5,5,6,6],backgroundColor:'rgba(39,174,96,0.7)'},
+        {label:'Meditation Days',data:[6,5,5,6],backgroundColor:'rgba(22,160,133,0.7)'}
+      ]},
+    options:defOpts()
+  });
+
+  if(charts.nut) charts.nut.destroy();
+  charts.nut = new Chart(document.getElementById('nutritionChart'),{
+    type:'doughnut',
+    data:{labels:['Healthy Meals','Junk Eaten'],
+      datasets:[{data:[data.reduce((a,r)=>a+r.hm,0),data.reduce((a,r)=>a+r.jk,0)],
+        backgroundColor:['rgba(39,174,96,0.8)','rgba(231,76,60,0.8)'],
+        borderColor:['#27AE60','#E74C3C'],borderWidth:2}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#E6EDF3'}}}}
+  });
+
+  if(charts.wtr) charts.wtr.destroy();
+  charts.wtr = new Chart(document.getElementById('waterChart'),{
+    type:'bar',
+    data:{labels,datasets:[
+      {label:'Water (mL)',data:data.map(r=>r.wtr),backgroundColor:'rgba(22,160,133,0.6)',borderColor:'#16A085',borderWidth:1},
+      {label:'Target',data:Array(data.length).fill(2500),type:'line',borderColor:'rgba(241,196,15,0.8)',backgroundColor:'transparent',borderDash:[5,5],pointRadius:0}
+    ]},options:defOpts('mL')
+  });
+
+  if(charts.med) charts.med.destroy();
+  charts.med = new Chart(document.getElementById('meditateChart'),{
+    type:'line',
+    data:{labels,datasets:[{label:'Meditation Mins',data:data.map(r=>r.mm||r.med*15),borderColor:'#8E44AD',backgroundColor:'rgba(142,68,173,0.15)',fill:true,tension:0.4,pointRadius:2}]},
+    options:{...defOpts('Minutes'),plugins:{legend:{display:false}}}
+  });
+
+  if(charts.en) charts.en.destroy();
+  charts.en = new Chart(document.getElementById('energyChart'),{
+    type:'line',
+    data:{labels,datasets:[{label:'Energy Level',data:data.map(r=>r.nrg),borderColor:'#F39C12',backgroundColor:'rgba(243,156,18,0.15)',fill:true,tension:0.4,pointRadius:2}]},
+    options:{...defOpts('/10'),plugins:{legend:{display:false}},scales:{...defOpts('/10').scales,y:{...defOpts().scales.y,min:0,max:10}}}
+  });
+
+  if(charts.gp) charts.gp.destroy();
+  charts.gp = new Chart(document.getElementById('goalProgressChart'),{
+    type:'radar',
+    data:{labels:['15-Day Goals','30-Day Goals','3-Month Goals','6-Month Goals','12-Month Goals'],
+      datasets:[{label:'Avg Progress %',data:[100,76,17,20,14],borderColor:'#E94560',backgroundColor:'rgba(233,69,96,0.2)',pointBackgroundColor:'#E94560'}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#E6EDF3'}}},
+      scales:{r:{grid:{color:'rgba(255,255,255,0.1)'},ticks:{color:'#8B949E',backdropColor:'transparent'},pointLabels:{color:'#E6EDF3',font:{size:11}},min:0,max:100}}}
+  });
+
+  if(charts.nd) charts.nd.destroy();
+  charts.nd = new Chart(document.getElementById('nutDetailChart'),{
+    type:'bar',
+    data:{labels,datasets:[
+      {label:'Healthy Meals',data:data.map(r=>r.hm),backgroundColor:'rgba(39,174,96,0.7)'},
+      {label:'Junk Eaten',data:data.map(r=>r.jk),backgroundColor:'rgba(231,76,60,0.7)'}
+    ]},options:defOpts('Count')
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  KPI & TABLE REFRESH
+// ═══════════════════════════════════════════════════════════════
+function refreshKPIs(){
+  const data = allData();
+  const avgSleep = (data.reduce((a,r)=>a+r.sl,0)/data.length).toFixed(1);
+  const totalStudy = data.reduce((a,r)=>a+r.st,0).toFixed(0);
+  const woCount = data.filter(r=>r.wo===1||r.wo===true).length;
+  const medCount = data.filter(r=>r.med===1||r.med===true).length;
+  const avgWater = (data.reduce((a,r)=>a+r.wtr,0)/data.length/1000).toFixed(1);
+  const avgMood = (data.reduce((a,r)=>a+r.mood,0)/data.length).toFixed(1);
+  const avgHs = (data.reduce((a,r)=>a+hs(r),0)/data.length).toFixed(1);
+
+  document.getElementById('kpi-sleep').textContent = avgSleep+'h';
+  document.getElementById('kpi-study').textContent = totalStudy+'h';
+  document.getElementById('kpi-study-sub').textContent = (totalStudy/data.length).toFixed(1)+' hrs/day avg';
+  document.getElementById('kpi-workout').textContent = woCount;
+  document.getElementById('kpi-workout-sub').textContent = Math.round(woCount/data.length*100)+'% consistency 💪';
+  document.getElementById('kpi-med').textContent = medCount;
+  document.getElementById('kpi-water').textContent = avgWater+'L';
+  document.getElementById('kpi-mood').textContent = avgMood;
+  document.getElementById('kpi-hs').textContent = avgHs;
+}
+
+function refreshDailyTable(){
+  const data = allData();
+  const tbody = document.getElementById('daily-tbody');
+  tbody.innerHTML='';
+  data.forEach((r,i)=>{
+    const sc=hs(r);
+    const sqChip=r.sq==='Great'?'chip-green':r.sq==='Good'?'chip-blue':r.sq==='Okay'?'chip-purple':'chip-red';
+    const hsColor=sc>=80?'#27AE60':sc>=60?'#F39C12':'#E74C3C';
+    tbody.innerHTML+=`<tr>
+      <td>${i+1}</td><td>${r.d}</td><td><b>${r.sl}h</b></td>
+      <td><span class="chip ${sqChip}">${r.sq||'—'}</span></td>
+      <td>${r.st}h</td>
+      <td>${(r.wo===1||r.wo===true)?'<span class="chip chip-green">✅</span>':'<span class="chip chip-red">❌</span>'}</td>
+      <td>${r.wt||'—'}</td>
+      <td>${(r.med===1||r.med===true)?'<span class="chip chip-purple">✅</span>':'<span class="chip chip-red">❌</span>'}</td>
+      <td>${(r.wtr||0).toLocaleString()}</td>
+      <td>${r.mood}/10</td><td>${r.nrg}/10</td>
+      <td><b style="color:${hsColor}">${sc}</b></td>
+    </tr>`;
+  });
+}
+
+function refreshNutrition(){
+  const data = allData();
+  const tbody = document.getElementById('nut-tbody');
+  tbody.innerHTML='';
+  data.forEach(r=>{
+    const tot=r.hm+r.jk;
+    const pct=tot?Math.round(r.hm/tot*100):0;
+    const rating=pct>=80?'🌟 Excellent':pct>=60?'👍 Good':pct>=40?'😐 Okay':'❌ Poor';
+    tbody.innerHTML+=`<tr><td>${r.d}</td><td>${tot}</td><td>${r.hm}</td><td>${r.jk}</td><td>${(r.wtr||0).toLocaleString()}</td><td>${pct}%</td><td>${rating}</td></tr>`;
+  });
+}
+
+function refreshAll(){
+  refreshKPIs();
+  refreshDailyTable();
+  refreshNutrition();
+  buildCharts();
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  GOALS
+// ═══════════════════════════════════════════════════════════════
+const goals=[
+  {title:"Sleep 7+ Hours Every Day for 15 Days",cat:"Health",tf:"15days",status:"Completed",pct:100},
+  {title:"No Junk Food for 15 Days",cat:"Nutrition",tf:"15days",status:"Completed",pct:100},
+  {title:"Study 2+ hrs daily for 15 days",cat:"Study",tf:"15days",status:"Completed",pct:100},
+  {title:"Meditate 10 mins/day for 15 days",cat:"Mindfulness",tf:"15days",status:"Completed",pct:100},
+  {title:"Run 50km total in June",cat:"Fitness",tf:"30days",status:"In Progress",pct:72},
+  {title:"Drink 2.5L water daily for 30 days",cat:"Health",tf:"30days",status:"In Progress",pct:80},
+  {title:"Complete Python Basics Course",cat:"Study",tf:"30days",status:"In Progress",pct:65},
+  {title:"Workout 25 days out of 30",cat:"Fitness",tf:"30days",status:"In Progress",pct:88},
+  {title:"Lose 3kg body weight",cat:"Fitness",tf:"3months",status:"In Progress",pct:33},
+  {title:"Read 6 Books",cat:"Personal",tf:"3months",status:"In Progress",pct:16},
+  {title:"Achieve 90% in Next Exam",cat:"Study",tf:"3months",status:"Not Started",pct:0},
+  {title:"Build Portfolio Website",cat:"Study",tf:"3months",status:"In Progress",pct:20},
+  {title:"Learn Data Analysis with Python",cat:"Study",tf:"6months",status:"In Progress",pct:10},
+  {title:"Save Rs 5000 from pocket money",cat:"Personal",tf:"6months",status:"In Progress",pct:15},
+  {title:"Run a 5km without stopping",cat:"Fitness",tf:"6months",status:"In Progress",pct:30},
+  {title:"Master Excel & Tableau Basics",cat:"Study",tf:"6months",status:"In Progress",pct:25},
+  {title:"Science Olympiad Selection",cat:"Study",tf:"12months",status:"Not Started",pct:0},
+  {title:"Learn to Cook 10 Healthy Meals",cat:"Nutrition",tf:"12months",status:"In Progress",pct:20},
+  {title:"Zero Junk Food Days > 300/365",cat:"Nutrition",tf:"12months",status:"In Progress",pct:17},
+  {title:"Full Data Analytics Project",cat:"Study",tf:"12months",status:"In Progress",pct:5},
+];
+const tfLabels={'15days':'⚡ 15-Day Goals','30days':'📅 30-Day Goals','3months':'📆 3-Month Goals','6months':'🗓 6-Month Goals','12months':'🏆 12-Month Goals'};
+const gc=document.getElementById('goals-container');
+['15days','30days','3months','6months','12months'].forEach(tf=>{
+  const group=goals.filter(g=>g.tf===tf);
+  if(!group.length) return;
+  gc.innerHTML+=`<div class="section-title" style="margin-top:22px;font-size:15px">${tfLabels[tf]}</div>`;
+  let html='<div class="goals-grid">';
+  group.forEach(g=>{
+    const cls=g.status==='Completed'?'completed':g.status==='In Progress'?'in-progress':'not-started';
+    const bdg=g.status==='Completed'?'badge-green':g.status==='In Progress'?'badge-orange':'badge-red';
+    const pc=g.status==='Completed'?'#27AE60':g.status==='In Progress'?'#F39C12':'#E74C3C';
+    html+=`<div class="goal-card ${cls}"><div class="goal-header"><div class="goal-title">${g.title}</div><span class="goal-badge ${bdg}">${g.status}</span></div><div class="goal-meta">📂 ${g.cat}</div><div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:${g.pct}%;background:${pc}"></div></div><div class="progress-label">${g.pct}% complete</div></div>`;
+  });
+  gc.innerHTML+=html+'</div>';
+});
+
+// ═══════════════════════════════════════════════════════════════
+//  STREAKS
+// ═══════════════════════════════════════════════════════════════
+[{icon:"😴",name:"Sleep 7+ Hours",current:12,longest:15},
+ {icon:"📚",name:"Study 2+ Hours",current:18,longest:18},
+ {icon:"💪",name:"Daily Workout",current:7,longest:10},
+ {icon:"🧘",name:"Meditate",current:9,longest:12},
+ {icon:"💧",name:"Drink 2L Water",current:5,longest:11},
+ {icon:"🍏",name:"Eat Healthy",current:3,longest:6}
+].forEach(s=>{
+  document.getElementById('streaks-grid').innerHTML+=`<div class="streak-card"><div class="streak-icon">${s.icon}</div><div class="streak-num">🔥${s.current}</div><div class="streak-label">${s.name}</div><div class="streak-best">Best: ${s.longest} days</div></div>`;
+});
+
+// ═══════════════════════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════════════════════
+refreshAll();
+renderHistoryStrip();
+calcScore();
+</script>
+</body>
+</html>
